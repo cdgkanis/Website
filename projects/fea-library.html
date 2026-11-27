@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAMS: a finite element library in C++ | Christos-Dionysios Gkanis</title>
+  <meta name="description" content="A modular finite element library written from scratch in C++ for modal, transient, large-deformation and hyperelastic analysis, validated against ANSYS to within 0.25% on natural frequencies.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <span class="brand-name">Christos-Dionysios Gkanis</span>
+        <span class="brand-sub">School of Mechanical Engineering<br>National Technical University of Athens</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../projects.html" aria-current="page">Projects</a></li>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../cv.html">CV</a></li>
+          <li><a href="../contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="band case-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="../projects.html">Projects</a></p>
+        <h1>SAMS: a finite element library in C++</h1>
+        <p class="lede">A modular finite element library written from scratch in C++ for modal, transient, large-deformation and hyperelastic analysis, validated against ANSYS to within 0.25% on natural frequencies.</p>
+        <dl class="facts-table"><div><dt>Field</dt><dd>Computational mechanics</dd></div><div><dt>Tools</dt><dd>C++20, Eigen, CMake, Python (Matplotlib)</dd></div><div><dt>Context</dt><dd>Finite Element Analysis 2 course, NTUA</dd></div><div><dt>Status</dt><dd>Complete</dd></div></dl>
+      </div>
+    </section>
+    <div class="wrap case-body">
+      <article class="prose">
+
+        <h2>What it is</h2>
+        <p>SAMS is a standalone finite element library of about 5,000 lines of C++, developed for the course Finite Element Analysis 2 in the 8th semester at NTUA. Its structure is inspired by commercial FEA software: an analysis is a <em>Project</em> object, and specialized analyses (modal, transient, geometrically nonlinear) inherit from it. Meshes are read from .msh files, materials are stored in a JSON library that every project can reuse, and boundary conditions can be applied to single nodes or whole edges. Results are exported and plotted with Python.</p>
+
+        <h2>Capabilities</h2>
+        <ul>
+          <li>4-node isoparametric quadrilateral elements under plane stress, with consistent or lumped mass matrices.</li>
+          <li>Modal analysis through the generalized eigenvalue problem (K &minus; &omega;<sup>2</sup>M)&Phi; = 0.</li>
+          <li>Transient analysis with implicit Newmark-&beta; or explicit central differences, and Rayleigh damping.</li>
+          <li>Large-deformation static analysis with Green&ndash;Lagrange strains and Newton&ndash;Raphson iterations under load control.</li>
+          <li>Isotropic, orthotropic and Neo-Hookean hyperelastic materials.</li>
+        </ul>
+
+        <h2>Validation against ANSYS</h2>
+        <p>A steel cantilever (4 m &times; 1 m, 0.2 m thick) was meshed identically in SAMS and ANSYS. The first four natural frequencies agree to within 0.25%:</p>
+        <div class="table-scroll"><table class="data">
+          <thead><tr><th>Mode</th><th class="num">SAMS [Hz]</th><th class="num">ANSYS [Hz]</th><th class="num">Deviation</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">50.144</td><td class="num">50.021</td><td class="num">+0.25%</td></tr>
+            <tr><td>2</td><td class="num">255.128</td><td class="num">254.600</td><td class="num">+0.21%</td></tr>
+            <tr><td>3</td><td class="num">324.185</td><td class="num">324.160</td><td class="num">+0.01%</td></tr>
+            <tr><td>4</td><td class="num">587.470</td><td class="num">586.320</td><td class="num">+0.20%</td></tr>
+          </tbody>
+        </table></div>
+        <p>The small remaining differences are in the bending modes, which is expected: low-order quadrilaterals suffer from shear locking, while ANSYS uses element technology to reduce it.</p>
+        <figure class="figure">
+          <img src="../assets/img/fea-mode1.jpg" alt="First mode shape of the cantilever computed with SAMS">
+          <figcaption>First mode of the cantilever (50.1 Hz), computed and plotted with SAMS.</figcaption>
+        </figure>
+
+        <h2>Large deformations</h2>
+        <p>Under a large tip load, linear theory predicts a tip displacement several times larger than the geometrically nonlinear solution, because it ignores the stiffening that appears as the beam bends. SAMS follows ANSYS closely on the full load&ndash;displacement curve.</p>
+        <figure class="figure">
+          <img src="../assets/img/fea-large-deformation.jpg" alt="Deformed shape of the cantilever under large deformation">
+          <figcaption>Deformed shape of the cantilever with the large-deformation formulation.</figcaption>
+        </figure>
+        <figure class="figure">
+          <img src="../assets/img/fea-load-displacement.jpg" alt="Load against displacement, SAMS compared with ANSYS">
+          <figcaption>Load&ndash;displacement curve: SAMS compared with ANSYS.</figcaption>
+        </figure>
+
+        <h2>What I learned</h2>
+        <p>Comparing time integrators showed in practice what the theory predicts: Newmark-&beta; stayed stable with a much larger time step than central differences. Coarse meshes exposed shear locking and hourglass modes, which explained the remaining gap to ANSYS.</p>
+
+      </article>
+      <aside class="case-aside">
+        <div class="box">
+          <h3>Code</h3>
+          <p><a href="https://github.com/cdgkanis/Personal_Projects/tree/main/FEA_Library_dev">View the source on GitHub</a></p>
+          
+          <h3>More projects</h3>
+          <ul><li><a href="wtg-gearbox.html">Geometrical and topological optimization of a wind turbine gearbox</a></li><li><a href="robotic-arm.html">Flexible lightweight robotic arm for slot opening</a></li><li><a href="cycloidal-drive.html">Cycloidal drive optimized for 3D printing</a></li><li><a href="compliant-blimp.html">Compliant blimp: co-design of structure and control</a></li></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="wrap">
+      <nav class="case-nav" aria-label="Previous and next project">
+        <a href="cycloidal-drive.html">Previous: Cycloidal drive optimized for 3D printing</a>
+        <a href="compliant-blimp.html">Next: Compliant blimp: co-design of structure and control</a>
+      </nav>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>&copy; 2026 Christos-Dionysios Gkanis</span>
+      <span><a href="mailto:cdgkanis@gmail.com">cdgkanis@gmail.com</a> &nbsp;/&nbsp; <a href="https://github.com/cdgkanis">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

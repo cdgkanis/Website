@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cycloidal drive optimized for 3D printing | Christos-Dionysios Gkanis</title>
+  <meta name="description" content="A MATLAB optimization of a 20:1 cycloidal reducer for a humanoid joint at 15 N&middot;m. The study minimizes total disc mass and no-load backlash for two 3D-printed PETG HF discs running against hardened steel pins.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <span class="brand-name">Christos-Dionysios Gkanis</span>
+        <span class="brand-sub">School of Mechanical Engineering<br>National Technical University of Athens</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../projects.html" aria-current="page">Projects</a></li>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../cv.html">CV</a></li>
+          <li><a href="../contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="band case-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="../projects.html">Projects</a></p>
+        <h1>Cycloidal drive optimized for 3D printing</h1>
+        <p class="lede">A MATLAB optimization of a 20:1 cycloidal reducer for a humanoid joint at 15 N&middot;m. The study minimizes total disc mass and no-load backlash for two 3D-printed PETG HF discs running against hardened steel pins.</p>
+        <dl class="facts-table"><div><dt>Field</dt><dd>Mechanical design, optimization</dd></div><div><dt>Tools</dt><dd>MATLAB, Global Optimization Toolbox</dd></div><div><dt>Context</dt><dd>Personal project</dd></div><div><dt>Status</dt><dd>Computational screening complete</dd></div></dl>
+      </div>
+    </section>
+    <section class="wrap cycloidal-demo" aria-labelledby="cycloidal-demo-title">
+      <div class="cycloidal-demo-intro">
+        <p class="cycloidal-demo-kicker">Interactive model</p>
+        <h2 id="cycloidal-demo-title">See the drive in motion</h2>
+        <p>This 14:1 example shows how an eccentric input moves a cycloidal disc against fixed ring pins. Output rollers transfer the slower rotation to the output shaft. The optimized 20:1 design is shown below.</p>
+        <p class="cycloidal-demo-spec">14 lobes <span>/</span> 15 pins <span>/</span> 8 output rollers</p>
+      </div>
+      <div class="cycloidal-demo-panel">
+        <div id="cycloidal-drive" class="cycloidal-view" role="img" aria-label="Interactive 14:1 mechanism example with a 14-lobe disc, 15 fixed ring pins, and eight output rollers. Drag to rotate; scroll or pinch to zoom.">
+          <div class="cycloidal-loading" aria-live="polite">Loading 3D mechanism&hellip;</div>
+          <noscript><p class="cycloidal-noscript">Enable JavaScript to view the interactive drive.</p></noscript>
+        </div>
+        <div class="cycloidal-demo-bar">
+          <span>Drag to rotate &nbsp;&middot;&nbsp; Scroll or pinch to zoom</span>
+          <div class="cycloidal-demo-controls">
+            <button id="cycloidal-motion" type="button" aria-label="Pause animation" title="Pause or play animation">Ⅱ</button>
+            <button id="cycloidal-reset" type="button" aria-label="Reset view" title="Reset view">&#8634;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap case-body">
+      <article class="prose">
+
+        <h2>Design</h2>
+        <p>The reducer targets 20:1 reduction, 15 N&middot;m of output torque and at most 1&deg; of no-load backlash. It uses two 20-lobe discs on eccentrics phased 180&deg; apart. The discs mesh with 21 fixed ring pins, and steel output pins pass through clearance holes in both discs. The discs are modeled as Bambu Lab PETG HF printed flat by fused deposition modeling (FDM).</p>
+        <p>With one fewer lobe than ring pins, each input revolution advances the disc backward by one lobe. The MATLAB model generates the disc profile from the conjugate roller-pin curve, with an offset for the pin radius and running clearance.</p>
+        <figure class="figure">
+          <img src="../assets/img/cycloidal-selected-geometry.png" alt="Selected 20-lobe cycloidal disc profile with 21 ring pins and 13 output pin holes" width="1118" height="1057" style="height:auto" loading="lazy">
+          <figcaption>Selected disc profile at zero input angle. The larger orange circles show the clearance holes around the output pins.</figcaption>
+        </figure>
+
+        <h2>Optimization</h2>
+        <p>A genetic algorithm first searches for feasible designs. MATLAB's mixed-integer <code>gamultiobj</code> then minimizes total disc mass and predicted no-load backlash. The 20:1 ratio fixes the ring count at 21. The search varies the output-pin count from 5 to 13 and eight continuous dimensions, including eccentricity, disc thickness and running clearances.</p>
+        <p>The model checks printability, pin fit, material stresses and torsional stiffness. It evaluates ring and output-pin loads across one mesh period, using Hertzian line contact to estimate peak pressure. The nominal screening limits include 0.85&deg; backlash, a minimum contact safety factor of 2.10 and a minimum torsional stiffness of 1,271 N&middot;m/rad.</p>
+
+        <h2>Backlash estimate</h2>
+        <p>The MATLAB model estimates no-load backlash as the angular travel needed to take up clearance at both the ring pins and the output pins when rotation reverses. At each input phase <var>&phi;</var>, it uses the small-angle approximation below, in radians.</p>
+        <p class="equation">&beta;(&phi;) = (1 + <var>k<sub>c</sub></var>) [2(max(<var>g<sub>min</sub></var>(&phi;), 0) + <var>w</var>) / <var>&ell;<sub>r</sub></var>(&phi;) + 2(<var>c<sub>o</sub></var> + <var>w</var>) / <var>R<sub>o</sub></var>]</p>
+        <p>Here <var>g<sub>min</sub></var> is the minimum modeled ring-pin gap, <var>&ell;<sub>r</sub></var> is the median ring-pin moment arm, <var>c<sub>o</sub></var> is the output-pin clearance, and <var>R<sub>o</sub></var> is the output-pin pitch radius. The model adds a wear allowance <var>w</var> of 0.010 mm to each gap and sets the fractional creep allowance <var>k<sub>c</sub></var> to zero for this run.</p>
+        <p>The reported backlash is the largest estimate across the sampled phases of one mesh period, converted to degrees. The selected design gives 0.531&deg;. For loaded lost motion, the model also adds the elastic rotation <var>|T|/K<sub>t</sub></var>, where <var>T</var> is output torque and <var>K<sub>t</sub></var> is torsional stiffness.</p>
+
+        <h2>Tolerance analysis</h2>
+        <p>Each returned candidate is re-evaluated on a finer geometry and phase grid and tested in 200 Monte Carlo samples. The model varies the dimensions of printed and mating parts independently, along with torque, material strength and stiffness. The assumed in-plane dimensional standard deviation is 0.025 mm after calibration. A design passes when the upper bound of the 95% Wilson interval for simulated failure probability is at most 10%.</p>
+
+        <h2>Results</h2>
+        <p>All 150 candidates passed the nominal and tolerance checks. One candidate had both the lowest disc mass and the lowest predicted no-load backlash, leaving one non-dominated design. Its contact safety factor of 2.14 was close to the 2.10 minimum.</p>
+        <div class="table-scroll">
+          <table class="data" aria-label="Selected design and simulation results">
+            <thead><tr><th scope="col">Quantity</th><th scope="col">Selected design</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ring pin pitch radius</th><td>93.6 mm</td></tr>
+              <tr><th scope="row">Eccentricity</th><td>3.0 mm</td></tr>
+              <tr><th scope="row">Ring pins</th><td>21 × Ø 11.9 mm</td></tr>
+              <tr><th scope="row">Output pins</th><td>13 × Ø 14.0 mm on a 60.0 mm pitch radius</td></tr>
+              <tr><th scope="row">Disc thickness</th><td>16.0 mm per disc</td></tr>
+              <tr><th scope="row">Ring and output clearances</th><td>0.10 mm each</td></tr>
+              <tr><th scope="row">Total mass of both discs</th><td>0.822 kg</td></tr>
+              <tr><th scope="row">Predicted no-load backlash</th><td>0.531&deg;</td></tr>
+              <tr><th scope="row">Predicted peak contact pressure</th><td>19.9 MPa</td></tr>
+              <tr><th scope="row">Simulated fit failures</th><td>2 of 200 samples (3.6% upper 95% bound)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="figure">
+          <img src="../assets/img/cycloidal-mass-backlash.png" alt="Scatter plot of total disc mass versus no-load backlash. The starred design has the lowest value on both axes." width="1295" height="825" style="height:auto" loading="lazy">
+          <figcaption>Mass and backlash for the 150 candidates that passed tolerance screening. Color shows the modeled contact safety factor.</figcaption>
+        </figure>
+
+        <h2>Prototype testing</h2>
+        <p>The reported values come from the analytical model. The stiffness estimate is uncalibrated, and the model uses simplified creep and wear assumptions. Planned prototype tests will measure backlash and stiffness and check the reducer at the 15 N&middot;m design load.</p>
+        <p>Figures and study details are from <cite>A 3D-printed cycloidal gearbox for a humanoid joint.</cite></p>
+
+      </article>
+      <aside class="case-aside">
+        <div class="box">
+          <h3>Code</h3>
+          <p><a href="https://github.com/cdgkanis/Personal_Projects/tree/main/Cycloidal_drive_opt">View the source on GitHub</a></p>
+          
+          <h3>More projects</h3>
+          <ul><li><a href="wtg-gearbox.html">Geometrical and topological optimization of a wind turbine gearbox</a></li><li><a href="robotic-arm.html">Flexible lightweight robotic arm for slot opening</a></li><li><a href="fea-library.html">SAMS: a finite element library in C++</a></li><li><a href="compliant-blimp.html">Compliant blimp: co-design of structure and control</a></li></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="wrap">
+      <nav class="case-nav" aria-label="Previous and next project">
+        <a href="robotic-arm.html">Previous: Flexible lightweight robotic arm for slot opening</a>
+        <a href="fea-library.html">Next: SAMS: a finite element library in C++</a>
+      </nav>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>&copy; 2026 Christos-Dionysios Gkanis</span>
+      <span><a href="mailto:cdgkanis@gmail.com">cdgkanis@gmail.com</a> &nbsp;/&nbsp; <a href="https://github.com/cdgkanis">GitHub</a></span>
+    </div>
+  </footer>
+  <script defer src="../assets/js/cycloidal-drive.js"></script>
+</body>
+</html>
