@@ -255,3 +255,48 @@ p { margin: 0 0 1em; }
 .cycloidal-demo-controls button:hover { background: #2D5948; }
 @media (max-width: 900px) { .cycloidal-demo { grid-template-columns: minmax(0, 1fr); } .cycloidal-demo-intro h2 { max-width: none; } .cycloidal-view { height: min(75vw, 520px); min-height: 350px; } }
 @media (max-width: 520px) { .cycloidal-view { height: 350px; } .cycloidal-demo-bar > span { max-width: 20ch; } }
+
+/* ---------- Hero layout correction ---------- */
+
+.hero {
+    background: var(--forest);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.hero .wrap {
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    align-items: center;
+}
+
+.hero-text {
+    min-width: 0;
+    padding-bottom: 0;
+}
+
+.hero-text h1 {
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    line-height: 1.15;
+    margin-bottom: 0.5em;
+    overflow-wrap: break-word;
+}
+
+/* Tablet and mobile layout */
+
+@media (max-width: 900px) {
+    .hero {
+        background: var(--forest);
+    }
+
+    .hero .wrap {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-photo {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .hero-text h1 {
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+    }
+}
