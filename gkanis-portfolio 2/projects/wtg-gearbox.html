@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geometrical and morphological optimization of a wind turbine gearbox | Christos-Dionysios Gkanis</title>
+  <meta name="description" content="A MATLAB genetic algorithm jointly selects gear dimensions and stage layouts for a 1 MW wind turbine gearbox with a 70:1 speed increase. The study compares modeled gear mass and gear-mesh power loss.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <span class="brand-name">Christos-Dionysios Gkanis</span>
+        <span class="brand-sub">School of Mechanical Engineering<br>National Technical University of Athens</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../projects.html" aria-current="page">Projects</a></li>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../cv.html">CV</a></li>
+          <li><a href="../contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="band case-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="../projects.html">Projects</a></p>
+        <h1>Geometrical and morphological optimization of a wind turbine gearbox</h1>
+        <p class="lede">A MATLAB genetic algorithm jointly selects gear dimensions and stage layouts for a 1 MW wind turbine gearbox with a 70:1 speed increase. The study compares modeled gear mass and gear-mesh power loss.</p>
+        <dl class="facts-table"><div><dt>Field</dt><dd>Optimization, power transmission</dd></div><div><dt>Tools</dt><dd>MATLAB, genetic algorithm, AGMA standards</dd></div><div><dt>Context</dt><dd>Research, NTUA</dd></div><div><dt>Status</dt><dd>Presented at BAPT 2025. Journal manuscript in preparation.</dd></div></dl>
+      </div>
+    </section>
+    <div class="wrap case-body">
+      <article class="prose">
+
+        <h2>Design problem</h2>
+        <p>The 1 MW reference design is a three-stage gearbox that increases shaft speed by a factor of 70. The study asks how gear mass and tooth-friction losses change when the optimizer can choose both gear dimensions and how power flows through each stage.</p>
+
+        <h2>Gear geometry and stage layout</h2>
+        <p>The fixed-angle study uses 18 variables across the three stages, covering gear module, sun and planet tooth counts, number of planets, face-width coefficient, and stage mode. Allowing the pressure and helix angles to vary adds six variables, bringing the total to 24.</p>
+        <div class="table-scroll"><table class="data">
+          <thead><tr><th scope="col">Mode</th><th scope="col">Fixed element</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>Ring gear</td><td>Planet carrier</td><td>Sun gear</td></tr>
+            <tr><th scope="row">2</th><td>Planet carrier</td><td>Ring gear</td><td>Sun gear</td></tr>
+            <tr><th scope="row">3</th><td>Sun gear</td><td>Planet carrier</td><td>Ring gear</td></tr>
+            <tr><th scope="row">4</th><td colspan="3">Simple gear pair, available in the third stage</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="figure">
+          <img src="../assets/img/wtg-modes.jpg" alt="Kinematic diagrams of the planetary stage configurations and simple gear pair" loading="lazy">
+          <figcaption>Stage configurations available to the optimizer.</figcaption>
+        </figure>
+
+        <h2>Optimization model</h2>
+        <p>Each MATLAB genetic-algorithm run minimizes a single weighted objective. Sweeping the weights reveals the trade-off between scaled gear mass <var>M</var> and scaled gear-mesh power loss <var>P<sub>L</sub></var>.</p>
+        <p class="equation">F = w<sub>1</sub>M + w<sub>2</sub>P<sub>L</sub>, &nbsp; w<sub>1</sub> + w<sub>2</sub> = 1</p>
+        <p>Gear mass is estimated from the volumes of the steel gears across all three stages. For each gear mesh, Ohlendorf's approximation multiplies input power by Schlenk's mean friction coefficient and a tooth loss factor. The model treats external and internal meshes separately and assumes mineral-oil lubrication.</p>
+        <p class="equation">P<sub>mesh</sub> = P<sub>in</sub> &middot; &mu;<sub>mz</sub> &middot; H<sub>V</sub></p>
+        <p>Nonlinear constraints enforce tooth-root bending strength and resistance to surface pitting. The stress model uses ANSI/AGMA 2001-D04 with geometry factors from AGMA 908-B89.</p>
+
+        <h2>Results</h2>
+        <h3>Gear mass and mesh loss</h3>
+        <p>Several designs on the 1 MW Pareto front improve both modeled gear mass and mesh loss relative to the reference point in the manuscript. Designs at the lowest-loss end of the front are heavier. The choice of design depends on how much additional mass is acceptable for a reduction in loss.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-pareto-front.png" alt="Gear mass versus gear-mesh power loss for the 1 MW case. Several red Pareto points lie below and to the left of the black reference point." loading="lazy">
+          <figcaption>The 1 MW study. Blue circles are candidate solutions, red points trace the Pareto front, and the black dot marks the reference case.</figcaption>
+        </figure>
+
+        <h3>Pressure and helix angles</h3>
+        <p>Allowing both angles to vary improves the trade-off found by the optimizer and increases the search from 18 to 24 variables. With the helix angle fixed at 20&deg;, the 30&deg; pressure-angle case generally yields better mass and loss outcomes than the 20&deg; and 25&deg; cases.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-pareto-pressure-angle-comparison.png" alt="Pareto fronts for variable gear angles and fixed pressure angles of 20, 25, and 30 degrees" loading="lazy">
+          <figcaption>Variable-angle optimization compared with three fixed pressure angles. The fixed-angle cases use a 20&deg; helix angle.</figcaption>
+        </figure>
+
+        <h3>Input power from 1 to 15 MW</h3>
+        <p>In ten runs spanning 1 to 15 MW, the pressure and helix angles are fixed at 20&deg; and 10&deg;, respectively. Modeled gear mass increases with input power. The share of input power lost at the gear meshes stays approximately constant across the ratings studied, so the absolute loss increases with power.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-power-levels.png" alt="Optimized gear mass versus mesh loss as a share of input power for ratings from 1 to 15 megawatts" loading="lazy">
+          <figcaption>Power-rating comparison with gear-mesh loss expressed as a percentage of input power.</figcaption>
+        </figure>
+
+        <h3>Stage configurations selected</h3>
+        <p>In the solutions counted in the manuscript, Mode 1 accounts for 66.7% of first-stage selections and Mode 2 accounts for 83.3% of third-stage selections. The second stage is more evenly split between Modes 1 and 2. Mode 3 does not appear in this set.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-mode-distribution.png" alt="Stage-mode distribution. Mode 1 leads at stage one with 66.7 percent. Mode 2 leads at stages two and three with 58.3 and 83.3 percent." width="1430" height="393" loading="lazy">
+          <figcaption>Stage-mode selection frequencies for the solutions included in the manuscript's layout comparison.</figcaption>
+        </figure>
+
+        <h2>Model scope</h2>
+        <p>The mass estimate covers the modeled gears. Shafts, bearings, carriers, and the housing are outside that estimate. The power-loss model covers friction at the gear meshes, with several AGMA factors held constant under the assumed smooth loading.</p>
+
+      </article>
+      <aside class="case-aside">
+        <div class="box">
+          <h3>Code</h3>
+          <p><a href="https://github.com/cdgkanis/Personal_Projects/tree/main/WTG_morfological_opt">View the source on GitHub</a></p>
+          <h3>Presented at</h3><p>10th International BAPT Conference on Power Transmissions, Athens, July 2025. <a href="../research.html">Research</a></p>
+          <h3>More projects</h3>
+          <ul><li><a href="robotic-arm.html">Flexible lightweight robotic arm for slot opening</a></li><li><a href="cycloidal-drive.html">Cycloidal drive optimized for 3D printing</a></li><li><a href="fea-library.html">SAMS: a finite element library in C++</a></li><li><a href="compliant-blimp.html">Compliant blimp: co-design of structure and control</a></li></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="wrap">
+      <nav class="case-nav" aria-label="Previous and next project">
+        <a href="compliant-blimp.html">Previous: Compliant blimp: co-design of structure and control</a>
+        <a href="robotic-arm.html">Next: Flexible lightweight robotic arm for slot opening</a>
+      </nav>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>&copy; 2026 Christos-Dionysios Gkanis</span>
+      <span><a href="mailto:cdgkanis@gmail.com">cdgkanis@gmail.com</a> &nbsp;/&nbsp; <a href="https://github.com/cdgkanis">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
