@@ -15,6 +15,7 @@ contact.html          Email, GitHub, LinkedIn
 css/style.css         All styling. Colours and fonts are at the top in :root
 assets/img/           Figures (taken from the reports/presentation in the GitHub repo)
 assets/cv/            Put Gkanis_CV.pdf here
+assets/reports/       Downloadable project reports (PDF)
 ```
 
 ## Before publishing
@@ -38,6 +39,21 @@ placeholder, also delete `class="todo"`.
    and the GitHub link in the side box.
 3. In `projects.html`, copy one `<a class="project">…</a>` block and update it.
 4. Update the Previous/Next links and the "More projects" lists.
+
+## Adding a project report
+
+1. Save the finished, public-ready PDF in `assets/reports/` with a descriptive filename.
+2. In the corresponding `projects/*.html` page, add the following link after the
+   project summary and before the facts table, replacing the filename:
+
+   ```html
+   <a class="btn" href="../assets/reports/project-report.pdf" download>Download project report (PDF)</a>
+   ```
+
+3. Optionally add a `Project report` heading and download link in the sidebar, as
+   in `projects/fea-library.html`. Include a short description of the report.
+4. Only add the link when the PDF is available. Verify the file contains no private
+   information that should not be published, then upload the page and PDF together.
 
 ## Publishing on GitHub Pages
 
