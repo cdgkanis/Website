@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Geometrical and morphological optimization of a wind turbine gearbox | Christos-Dionysios Gkanis</title>
-  <meta name="description" content="A MATLAB genetic algorithm jointly selects gear dimensions and stage layouts for a 1 MW wind turbine gearbox with a 70:1 speed increase. The study compares modeled gear mass and gear-mesh power loss.">
+  <meta name="description" content="A study of how planetary stage order and gear geometry influence modeled gear mass and tooth-mesh loss in a 1 MW wind turbine gearbox with a 70:1 speed increase.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -35,76 +35,139 @@
       <div class="wrap">
         <p class="breadcrumb"><a href="../projects.html">Projects</a></p>
         <h1>Geometrical and morphological optimization of a wind turbine gearbox</h1>
-        <p class="lede">A MATLAB genetic algorithm jointly selects gear dimensions and stage layouts for a 1 MW wind turbine gearbox with a 70:1 speed increase. The study compares modeled gear mass and gear-mesh power loss.</p>
-        <dl class="facts-table"><div><dt>Field</dt><dd>Optimization, power transmission</dd></div><div><dt>Tools</dt><dd>MATLAB, genetic algorithm, AGMA standards</dd></div><div><dt>Context</dt><dd>Research, NTUA</dd></div><div><dt>Status</dt><dd>Presented at BAPT 2025. Journal manuscript in preparation.</dd></div></dl>
+        <p class="lede">A study of how planetary stage order and gear geometry influence modeled gear mass and tooth-mesh loss in a 1 MW wind turbine gearbox with a 70:1 speed increase.</p>
+        <dl class="facts-table"><div><dt>Field</dt><dd>Optimization, power transmission</dd></div><div><dt>Tools</dt><dd>MATLAB, genetic algorithm, AGMA standards</dd></div><div><dt>Context</dt><dd>Research, NTUA</dd></div><div><dt>Status</dt><dd>Presented at BAPT 2025; extended manuscript in preparation for <em>Lubricants</em>.</dd></div></dl>
       </div>
     </section>
     <div class="wrap case-body">
       <article class="prose">
 
-        <h2>Design problem</h2>
-        <p>The 1 MW reference design is a three-stage gearbox that increases shaft speed by a factor of 70. The study asks how gear mass and tooth-friction losses change when the optimizer can choose both gear dimensions and how power flows through each stage.</p>
+        <h2>Research question</h2>
+        <p>Most gearbox optimization studies size gears within a prescribed stage arrangement. This research asks whether the order of the planetary stages itself can reduce the gear mass required to transmit the same torque, and whether it can reduce tooth-mesh losses even when the gear dimensions are unchanged.</p>
+        <p>The main case is a three-stage wind turbine gearbox receiving 1 MW at 18 rpm (530.5 kN&middot;m). The nominal speed increase is 70:1, giving a generator speed of 1,260 rpm. The study combines a broad genetic search with a controlled comparison of two stage orders.</p>
 
-        <h2>Gear geometry and stage layout</h2>
-        <p>The fixed-angle study uses 18 variables across the three stages, covering gear module, sun and planet tooth counts, number of planets, face-width coefficient, and stage mode. Allowing the pressure and helix angles to vary adds six variables, bringing the total to 24.</p>
-        <div class="table-scroll"><table class="data">
+        <h2>Isolating the effect of planetary stage order</h2>
+        <p>Two layouts exchange the ring-fixed (R) and carrier-fixed (C) arrangements in their first two stages. Both retain a carrier-fixed third stage, three planets per stage, unshifted spur gears and a 25&deg; pressure angle. Holding the tooth counts at each position fixed gives the same overall speed multiplication and generator direction.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-matched-stage-order.png" alt="Layout A: ring-fixed, carrier-fixed, carrier-fixed. Layout B: carrier-fixed, ring-fixed, carrier-fixed. Both increase input speed from +18 rpm to +1260 rpm, but their intermediate shaft speeds differ." width="2160" height="640" style="height:auto" loading="lazy">
+          <figcaption>The controlled comparison exchanges only the first two operating modes. Both layouts deliver the same generator speed and direction, while the first intermediate shaft rotates at +95.04 rpm in A and &minus;77.04 rpm in B.</figcaption>
+        </figure>
+        <p>The comparison evaluates 175 module combinations per layout, with tooth-root bending and flank contact safety requirements of 1.56 and 1.25, respectively. All other geometry is held constant within each matched pair.</p>
+
+        <h3>Minimum admissible gear mass</h3>
+        <p>Fixing the ring in the first stage lets the carrier transmit the rotor torque through a longer effective moment arm. For the selected geometry, a carrier-fixed first stage produces 23.4% higher nominal tangential force per planet than a ring-fixed first stage. This difference is enough to change which discrete modules satisfy the contact-strength criterion.</p>
+        <div class="table-scroll">
+          <table class="data" aria-label="Lightest admissible designs for the two stage orders">
+            <thead><tr><th scope="col">Quantity</th><th scope="col">A: R&ndash;C&ndash;C</th><th scope="col">B: C&ndash;R&ndash;C</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Admissible candidates (of 175)</th><td>54</td><td>36</td></tr>
+              <tr><th scope="row">First-stage module</th><td>16 mm</td><td>18 mm</td></tr>
+              <tr><th scope="row">Minimum modeled gear mass</th><td><strong>4.088 t</strong></td><td>5.426 t</td></tr>
+              <tr><th scope="row">Predicted mesh loss at 80&deg;C</th><td>15.723 kW</td><td>15.857 kW</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Within the evaluated module range, placing the ring-fixed stage first reduces the minimum admissible gear mass by <strong>24.7%</strong> (1.338 t). The lightest design of layout A also has a slightly lower calculated tooth-mesh loss than the lightest design of layout B. All 21 nondominated designs among the 90 admissible candidates belong to layout A.</p>
+        <figure class="figure">
+          <img src="../assets/img/wtg-matched-layout-results.png" alt="Scatter plot of modeled gear mass against load-dependent mesh loss for the controlled comparison. Blue circles for layout A extend to lower masses and losses than orange triangles for layout B." width="2160" height="1080" style="height:auto" loading="lazy">
+          <figcaption>Matched-layout module sweep at 1 MW and 80&deg;C. Only candidates passing the adopted strength criteria are displayed. Filled blue circles denote nondominated designs.</figcaption>
+        </figure>
+
+        <h3>Tooth-mesh losses at identical gear dimensions</h3>
+        <p>To isolate stage order from the effect of resizing gears, the study pairs the 36 module combinations that meet the strength requirements in both layouts. The ring-fixed-first layout has <strong>3.6&ndash;5.6% lower predicted tooth-mesh loss</strong> in every matched pair at 80&deg;C (a reduction of 0.550&ndash;0.802 kW).</p>
+        <p>For the lightest matched pair, both layouts have 5.426 t of gears and modules of 18, 10 and 5.5 mm. The first-stage loss reduction is partly offset by the greater loss in the second stage, leaving a net reduction of 0.678 kW, or 4.28% of the tooth-mesh loss in layout B.</p>
+        <div class="table-scroll">
+          <table class="data" aria-label="Predicted tooth-mesh losses by stage for the lightest matched pair">
+            <thead><tr><th scope="col">Stage</th><th scope="col" class="num">A (kW)</th><th scope="col" class="num">B (kW)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Stage 1</th><td class="num">5.569</td><td class="num">7.165</td></tr>
+              <tr><th scope="row">Stage 2</th><td class="num">5.854</td><td class="num">4.939</td></tr>
+              <tr><th scope="row">Stage 3</th><td class="num">3.756</td><td class="num">3.753</td></tr>
+              <tr class="best"><th scope="row">Total</th><td class="num">15.179</td><td class="num">15.857</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>With a uniform friction coefficient of 0.040 at every mesh, both layouts give the same total loss of 16.490 kW for the matched comparison. The predicted benefit therefore depends on accounting for friction under local contact conditions. For the two matched geometries evaluated at 40, 80 and 100&deg;C, layout A retains the lower predicted loss at all three temperatures.</p>
+
+        <h3>Which stage should be enlarged?</h3>
+        <p>Starting from the lightest admissible ring-fixed-first design, each stage is enlarged independently while the other two remain unchanged. Enlarging the final stage gives almost the same modeled reduction in mesh loss as enlarging the first, with <strong>89% less additional gear mass</strong>.</p>
+        <div class="table-scroll">
+          <table class="data" aria-label="Effect of individually enlarging each stage">
+            <thead><tr><th scope="col">Module change</th><th scope="col" class="num">Added gear mass (t)</th><th scope="col" class="num">Loss reduction (kW)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Stage 1: 16 &rarr; 20 mm</th><td class="num">3.008</td><td class="num">0.989</td></tr>
+              <tr><th scope="row">Stage 2: 10 &rarr; 12 mm</th><td class="num">0.561</td><td class="num">0.790</td></tr>
+              <tr class="best"><th scope="row">Stage 3: 5.5 &rarr; 8 mm</th><td class="num">0.335</td><td class="num">0.972</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Genetic search: geometry and stage arrangement</h2>
+        <p>The broader MATLAB search lets gear dimensions and stage arrangement vary simultaneously. It considers three planetary speed-increasing modes and a fixed-axis gear pair, which may occupy any stage. The overall speed multiplication magnitude must lie within 5% of 70.</p>
+        <div class="table-scroll"><table class="data" aria-label="Stage configurations available to the genetic algorithm">
           <thead><tr><th scope="col">Mode</th><th scope="col">Fixed element</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
           <tbody>
             <tr><th scope="row">1</th><td>Ring gear</td><td>Planet carrier</td><td>Sun gear</td></tr>
             <tr><th scope="row">2</th><td>Planet carrier</td><td>Ring gear</td><td>Sun gear</td></tr>
             <tr><th scope="row">3</th><td>Sun gear</td><td>Planet carrier</td><td>Ring gear</td></tr>
-            <tr><th scope="row">4</th><td colspan="3">Simple gear pair, available in the third stage</td></tr>
+            <tr><th scope="row">4</th><td colspan="3">Externally meshing fixed-axis gear pair</td></tr>
           </tbody>
         </table></div>
         <figure class="figure">
-          <img src="../assets/img/wtg-modes.jpg" alt="Kinematic diagrams of the planetary stage configurations and simple gear pair" loading="lazy">
-          <figcaption>Stage configurations available to the optimizer.</figcaption>
+          <img src="../assets/img/wtg-modes.jpg" alt="Kinematic diagrams of the planetary stage configurations and fixed-axis gear pair" loading="lazy">
+          <figcaption>The four operating modes available to the genetic search.</figcaption>
         </figure>
+        <p>Each of the three stages has five integer variables (module index, two tooth counts, planet count and mode) and a continuous face-width coefficient. This gives 18 variables for fixed gear angles, or 24 when the normal pressure and helix angles may vary independently at each stage.</p>
+        <p>Each genetic-algorithm run minimizes a weighted sum of the modeled gear mass <var>M</var> and tooth-mesh power loss <var>P<sub>L</sub></var>, scaled by 1,000 kg and 10,000 W to make the objective dimensionless.</p>
+        <p class="equation">F = w<sub>1</sub>(M / 1,000 kg) + w<sub>2</sub>(P<sub>L</sub> / 10,000 W), &nbsp; w<sub>1</sub> + w<sub>2</sub> = 1</p>
+        <p>The candidate geometry is screened for speed ratio, assembly feasibility, contact ratio and AGMA tooth-strength requirements. A weighted-sum search samples the mass&ndash;loss trade-off, but may miss nondominated points on nonconvex portions of the boundary. The manuscript also notes that the individual historical genetic-search candidates and exact settings have not been independently verified.</p>
 
-        <h2>Optimization model</h2>
-        <p>Each MATLAB genetic-algorithm run minimizes a single weighted objective. Sweeping the weights reveals the trade-off between scaled gear mass <var>M</var> and scaled gear-mesh power loss <var>P<sub>L</sub></var>.</p>
-        <p class="equation">F = w<sub>1</sub>M + w<sub>2</sub>P<sub>L</sub>, &nbsp; w<sub>1</sub> + w<sub>2</sub> = 1</p>
-        <p>Gear mass is estimated from the volumes of the steel gears across all three stages. For each gear mesh, Ohlendorf's approximation multiplies input power by Schlenk's mean friction coefficient and a tooth loss factor. The model treats external and internal meshes separately and assumes mineral-oil lubrication.</p>
-        <p class="equation">P<sub>mesh</sub> = P<sub>in</sub> &middot; &mu;<sub>mz</sub> &middot; H<sub>V</sub></p>
-        <p>Nonlinear constraints enforce tooth-root bending strength and resistance to surface pitting. The stress model uses ANSI/AGMA 2001-D04 with geometry factors from AGMA 908-B89.</p>
-
-        <h2>Results</h2>
-        <h3>Gear mass and mesh loss</h3>
-        <p>Several designs on the 1 MW Pareto front improve both modeled gear mass and mesh loss relative to the reference point in the manuscript. Designs at the lowest-loss end of the front are heavier. The choice of design depends on how much additional mass is acceptable for a reduction in loss.</p>
+        <h3>Gear mass and loss trade-off</h3>
+        <p>The sampled 1 MW trade-off shows diminishing mesh-loss reductions as gear mass increases. The recalculated geometry of Kumar et al. (2024), at 4.206 t and 13.72 kW, is shown for context only: its actual tooth counts imply a speed multiplication of &minus;54.43 rather than +70, so it is not an equivalent generator operating point. The controlled comparison above is the basis for the stage-order improvement claims.</p>
         <figure class="figure">
-          <img src="../assets/img/wtg-pareto-front.png" alt="Gear mass versus gear-mesh power loss for the 1 MW case. Several red Pareto points lie below and to the left of the black reference point." loading="lazy">
-          <figcaption>The 1 MW study. Blue circles are candidate solutions, red points trace the Pareto front, and the black dot marks the reference case.</figcaption>
+          <img src="../assets/img/wtg-pareto-front.png" alt="Gear mass versus tooth-mesh loss for the 1 MW genetic search. Red points show the sampled trade-off and a black cross denotes the recalculated reference geometry at 4.206 t and 13.72 kW." width="3330" height="2262" style="height:auto" loading="lazy">
+          <figcaption>Sampled genetic-search trade-off at 1 MW and 18 rpm. The reference geometry is indicative only because it delivers a different generator speed and direction.</figcaption>
         </figure>
 
         <h3>Pressure and helix angles</h3>
-        <p>Allowing both angles to vary improves the trade-off found by the optimizer and increases the search from 18 to 24 variables. With the helix angle fixed at 20&deg;, the 30&deg; pressure-angle case generally yields better mass and loss outcomes than the 20&deg; and 25&deg; cases.</p>
+        <p>The best fixed-angle trade-off in the sampled searches uses a normal pressure angle of 30&deg; and helix angle of 20&deg;. Allowing both angles to vary independently yields an approximately 26% lighter design at a tooth-mesh loss limit of 4.2 kW, compared with the lightest fixed-angle design below that limit. At nearly identical masses of 2.05 t, the variable-angle design has about 12% lower calculated mesh loss. These are approximate comparisons from the genetic-search plots.</p>
         <figure class="figure">
-          <img src="../assets/img/wtg-pareto-pressure-angle-comparison.png" alt="Pareto fronts for variable gear angles and fixed pressure angles of 20, 25, and 30 degrees" loading="lazy">
-          <figcaption>Variable-angle optimization compared with three fixed pressure angles. The fixed-angle cases use a 20&deg; helix angle.</figcaption>
+          <img src="../assets/img/wtg-pareto-pressure-angle-comparison.png" alt="Sampled mass and tooth-mesh loss trade-offs for variable angles and fixed normal pressure angles of 20, 25 and 30 degrees." width="3912" height="1829" style="height:auto" loading="lazy">
+          <figcaption>Variable-angle search compared with three fixed-angle searches, all using a 20&deg; helix angle in the fixed-angle cases.</figcaption>
         </figure>
 
-        <h3>Input power from 1 to 15 MW</h3>
-        <p>In ten runs spanning 1 to 15 MW, the pressure and helix angles are fixed at 20&deg; and 10&deg;, respectively. Modeled gear mass increases with input power. The share of input power lost at the gear meshes stays approximately constant across the ratings studied, so the absolute loss increases with power.</p>
+        <h3>Power ratings from 1 to 15 MW</h3>
+        <p>Ten sets of gearbox designs are investigated with a 20&deg; normal pressure angle and 10&deg; helix angle. Every rating series contains designs with reported tooth-mesh losses of around 0.5&ndash;0.8% of rated power. This is a comparison of designs for different rated powers, not a partial-load test of a single gearbox.</p>
         <figure class="figure">
-          <img src="../assets/img/wtg-power-levels.png" alt="Optimized gear mass versus mesh loss as a share of input power for ratings from 1 to 15 megawatts" loading="lazy">
-          <figcaption>Power-rating comparison with gear-mesh loss expressed as a percentage of input power.</figcaption>
+          <img src="../assets/img/wtg-power-levels.png" alt="Reported tooth-mesh loss as a percentage of rated input power versus gear mass, for ten power ratings between 1 and 15 MW." width="3912" height="1809" style="height:auto" loading="lazy">
+          <figcaption>Mass and reported mesh-loss fraction across separately optimized power ratings.</figcaption>
         </figure>
 
-        <h3>Stage configurations selected</h3>
-        <p>In the solutions counted in the manuscript, Mode 1 accounts for 66.7% of first-stage selections and Mode 2 accounts for 83.3% of third-stage selections. The second stage is more evenly split between Modes 1 and 2. Mode 3 does not appear in this set.</p>
+        <h3>Stage-mode selection</h3>
+        <p>In the reported 1 MW searches, the ring-fixed mode accounts for 66.7% of first-stage selections, while the carrier-fixed mode accounts for 83.3% of third-stage selections. Neither the sun-fixed mode nor the fixed-axis pair appears in the sampled designs. These frequencies do not establish that either alternative is universally inferior.</p>
         <figure class="figure">
-          <img src="../assets/img/wtg-mode-distribution.png" alt="Stage-mode distribution. Mode 1 leads at stage one with 66.7 percent. Mode 2 leads at stages two and three with 58.3 and 83.3 percent." width="1430" height="393" loading="lazy">
-          <figcaption>Stage-mode selection frequencies for the solutions included in the manuscript's layout comparison.</figcaption>
+          <img src="../assets/img/wtg-mode-distribution.png" alt="Ring-fixed and carrier-fixed mode shares by stage: 66.7 and 33.3 percent in stage one, 41.7 and 58.3 percent in stage two, 16.7 and 83.3 percent in stage three." width="1216" height="394" style="height:auto" loading="lazy">
+          <figcaption>Distribution of individual stage assignments in the reported 1 MW genetic-search designs.</figcaption>
         </figure>
 
-        <h2>Model scope</h2>
-        <p>The mass estimate covers the modeled gears. Shafts, bearings, carriers, and the housing are outside that estimate. The power-loss model covers friction at the gear meshes, with several AGMA factors held constant under the assumed smooth loading.</p>
+        <h2>Loss model and validation</h2>
+        <p>Tooth-mesh sliding loss is calculated separately for the external sun&ndash;planet and internal planet&ndash;ring meshes, using a geometry loss factor and the Schlenk friction correlation. The matched-layout formulation evaluates nominal mesh power in the carrier reference frame, rather than using the stage inlet power at each mesh as in the earlier genetic search.</p>
+        <p class="equation">P<sub>L,k</sub> = &mu;<sub>k</sub> H<sub>V,k</sub> P<sub>mesh,k</sub></p>
+        <p>For the matched layouts, the friction coefficient depends on local normal load, rolling speed, curvature, surface roughness and mineral-oil viscosity. The geometry factor is evaluated over a mesh cycle with equal sharing among engaged tooth pairs. Losses are deducted from each stage's inlet power before calculating the torque in the downstream stage.</p>
+        <p>The external-mesh calculation was checked against published C40 spur-gear test results (Fernandes et al., 2016). At 199 N&middot;m wheel torque and 80&deg;C, predicted losses at 200, 400 and 1,200 rpm exceeded the experimentally inferred losses by 1.5%, 1.9% and 6.0%, respectively. This is a check of the external-gear loss formulation, not an experimental validation of the complete turbine gearbox.</p>
+
+        <h2>Model scope and limitations</h2>
+        <p>The mass estimate covers the modeled steel gears, including stationary rings, but excludes carriers, pins, shafts, bearings and the housing. The loss estimates cover load-dependent tooth friction, not total gearbox efficiency. The matched calculations assume specified load factors, equal nominal load sharing and sufficient ring-root strength.</p>
+        <p>The mineral-oil friction correlation is extrapolated to first-stage line loads beyond the available test range and applied to internal meshes, for which it was not developed. Sensitivity checks preserve the predicted direction of the stage-order advantage across all 36 matched pairs, but reduce its magnitude. Experimental validation under representative turbine loads, particularly at internal meshes, remains necessary.</p>
 
       </article>
       <aside class="case-aside">
         <div class="box">
           <h3>Code</h3>
           <p><a href="https://github.com/cdgkanis/Personal_Projects/tree/main/WTG_morfological_opt">View the source on GitHub</a></p>
+          <h3>Journal manuscript</h3>
+          <p><cite>Effect of Planetary Stage Order on Minimum Gear Mass and Tooth-Mesh Loss in a 1 MW Wind Turbine Gearbox</cite></p>
+          <p class="muted">I. Georgiou, C.D. Gkanis, E. Machaira. Manuscript in preparation for <em>Lubricants</em>.</p>
           <h3>Presented at</h3><p>10th International BAPT Conference on Power Transmissions, Athens, July 2025. <a href="../research.html">Research</a></p>
           <h3>More projects</h3>
           <ul><li><a href="robotic-arm.html">Flexible lightweight robotic arm for slot opening</a></li><li><a href="cycloidal-drive.html">Cycloidal drive optimized for 3D printing</a></li><li><a href="fea-library.html">SAMS: a finite element library in C++</a></li><li><a href="compliant-blimp.html">Compliant blimp: co-design of structure and control</a></li></ul>
